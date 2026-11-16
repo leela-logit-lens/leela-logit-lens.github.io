@@ -340,15 +340,18 @@
     status("Your move.");
   }
 
+  // The board plays like the tournament's argmax players, so it shows their Elo (paper, Table 1, τ = 0; the figure
+  // above); the Lichess ratings stay with the bot cards below.
+  const ELO = [351, 609, 655, 730, 832, 908, 993, 997, 1028, 1030, 1055, 1082, 1117, 1356, 1670, 2268];
+
   function showLayer() {
     state.k = +ui.range.value;
     ui.name.textContent = label(state.k);
-    ui.elo.textContent = `${window.LLL_BOTS.blitz[state.k]} Lichess blitz`;
+    ui.elo.textContent = `${ELO[state.k].toLocaleString("en-US")} Elo`;
   }
 
   root.lllShowResult = showResult; // lets a test show each ending without playing a game against the server
   ui.range.addEventListener("input", showLayer);
-  document.addEventListener("lll-bots", showLayer); // live Lichess ratings arrived
   root.querySelector('[data-act="white"]').addEventListener("click", () => newGame("w"));
   root.querySelector('[data-act="black"]').addEventListener("click", () => newGame("b"));
   ui.undo.addEventListener("click", takeBack);

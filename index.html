@@ -15,8 +15,8 @@
   <meta property="og:image:alt" content="Leela's policy read out after every layer for a chess puzzle: the winning queen sacrifice reaches 88% just before the end, then the output plays a quiet move." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261111-03" />
-  <link rel="stylesheet" href="assets/css/site.css?v=20261111-03" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261116-01" />
+  <link rel="stylesheet" href="assets/css/site.css?v=20261116-01" />
 </head>
 <body>
   <a class="sr-only sr-only--focusable" href="#tldr">Skip to summary</a>
@@ -455,15 +455,16 @@
           </div>
         </div>
         <p class="note">
-          The layer plays like its Lichess bot, without search: it samples its first five moves from its policy, then always plays its most likely move. Its policy is computed on our server; after a quiet period the first
+          The layer plays like its Lichess bot, without search: it samples its first five moves from its policy, then always plays its most likely move.
+          The Elo next to its name is its rating in the <a href="#strength">tournament above</a> (argmax play). The policy is computed on our server; after a quiet period the first
           move can take up to a minute.
         </p>
         <h3 class="play__or">Or challenge it on Lichess</h3>
         <div class="bots" id="bot-list"></div>
         <p class="note">
           Each card opens the bot's Lichess profile, where you can challenge it with a free Lichess account; the bots play bullet,
-          blitz and rapid, rated or casual. Ratings are their current Lichess blitz ratings; the paper reports a snapshot from
-          28 October 2026. A green dot means the bot is online, orange that it is in a game; a challenge then waits until the game ends.
+          blitz and rapid, rated or casual. Ratings are their current Lichess blitz ratings, measured against Lichess players, so they differ from the
+          tournament Elo; the paper reports a snapshot from 28 October 2026. A green dot means the bot is online, orange that it is in a game; a challenge then waits until the game ends.
         </p>
       </details>
       <details class="more">
@@ -512,18 +513,18 @@
   </footer>
 
 
-  <script src="data/pieces.js?v=20261111-03"></script>
-  <script src="data/index.js?v=20261111-03"></script>
-  <script src="data/steering_aggregates.js?v=20261111-03"></script>
-  <script src="data/figure2.js?v=20261111-03"></script>
-  <script src="assets/js/board.js?v=20261111-03"></script>
-  <script src="assets/js/steer-data.js?v=20261111-03"></script>
-  <script src="assets/js/lens-figure.js?v=20261111-03"></script>
-  <script src="assets/js/network-figure.js?v=20261111-03"></script>
-  <script src="assets/js/steer.js?v=20261111-03"></script>
-  <script src="assets/js/site.js?v=20261111-03"></script>
-  <script src="data/lc0-moves.js?v=20261111-03"></script>
-  <script src="assets/js/lc0-input.js?v=20261111-03"></script>
-  <script src="assets/js/play.js?v=20261111-03"></script>
+  <script src="data/pieces.js?v=20261116-01"></script>
+  <script src="data/index.js?v=20261116-01"></script>
+  <script src="data/steering_aggregates.js?v=20261116-01"></script>
+  <script src="data/figure2.js?v=20261116-01"></script>
+  <script src="assets/js/board.js?v=20261116-01"></script>
+  <script src="assets/js/steer-data.js?v=20261116-01"></script>
+  <script src="assets/js/lens-figure.js?v=20261116-01"></script>
+  <script src="assets/js/network-figure.js?v=20261116-01"></script>
+  <script src="assets/js/steer.js?v=20261116-01"></script>
+  <script src="assets/js/site.js?v=20261116-01"></script>
+  <script src="data/lc0-moves.js?v=20261116-01"></script>
+  <script src="assets/js/lc0-input.js?v=20261116-01"></script>
+  <script src="assets/js/play.js?v=20261116-01"></script>
 </body>
 </html>

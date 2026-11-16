@@ -118,7 +118,7 @@
   const names = ["In"].concat([...Array(14).keys()].map(String), ["Full"]);
   const labels = names.map((n) => (n === "In" ? "Input" : n === "Full" ? "Full network" : `Layer ${n}`));
   const blitz = [545, 631, 611, 655, 740, 723, 815, 815, 827, 906, 952, 860, 946, 1205, 1482, 2099];
-  window.LLL_BOTS = { labels, blitz }; // also for the play board (play.js), which listens for "lll-bots"
+  window.LLL_BOTS = { labels }; // the layer names, also for the play board (play.js)
   const bots = document.getElementById("bot-list");
   if (bots) {
     const ids = names.map((n) => `LLLBot-${n}`);
@@ -151,7 +151,6 @@
             blitz[i] = r;
             card(u.id).querySelector(".bot__elo").textContent = `${r} blitz`;
           });
-          document.dispatchEvent(new Event("lll-bots"));
         })
         .catch(() => {});
     };
