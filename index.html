@@ -15,8 +15,8 @@
   <meta property="og:image:alt" content="Leela's policy read out after every layer for a chess puzzle: the winning queen sacrifice reaches 88% just before the end, then the output plays a quiet move." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261116-01" />
-  <link rel="stylesheet" href="assets/css/site.css?v=20261116-01" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261116-02" />
+  <link rel="stylesheet" href="assets/css/site.css?v=20261116-02" />
 </head>
 <body>
   <a class="sr-only sr-only--focusable" href="#tldr">Skip to summary</a>
@@ -184,8 +184,7 @@
         feed-forward layer.
       </p>
       <figure class="figure figure--paper figure--wide">
-        <div class="figure__pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_dark.png" /><img src="assets/figures/forgotten_act_patching.png" alt="Activation patching on forgotten puzzles: the effect of patching the third-move target square stands out in the middle layers compared with other squares." loading="lazy" width="2400" height="640" /></picture></div>
-        <span class="figure__hint">Swipe the figure sideways to see all of it.</span>
+        <div><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_phone_dark.png" width="1472" height="640" /><source media="(max-width: 640px)" srcset="assets/figures/forgotten_act_patching_phone.png" width="1472" height="640" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_dark.png" /><img src="assets/figures/forgotten_act_patching.png" alt="Activation patching on forgotten puzzles: the effect of patching the third-move target square stands out in the middle layers compared with other squares." loading="lazy" width="2400" height="640" /></picture></div>
         <div class="figure__row">
           <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_head_ablation_dark.png" /><img src="assets/figures/forgotten_head_ablation.png" alt="Ablating the single attention entry of head L12H12 that carries information from the third-move target to the first-move target reduces the solution's log-odds far more than any other entry." loading="lazy" width="2070" height="1082" style="--ar: 2070 / 1082" /></picture>
           <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_probing_dark.png" /><img src="assets/figures/forgotten_probing.png" alt="A bilinear probe predicts the third move of the solution from intermediate activations with high accuracy in the middle layers, far above a randomly initialized model." loading="lazy" width="1438" height="1087" style="--ar: 1438 / 1087" /></picture>
@@ -470,8 +469,7 @@
       <details class="more">
         <summary>Solve rates by puzzle rating</summary>
         <figure class="figure figure--paper">
-          <div class="figure__pan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/puzzle_solve_rates_by_rating_dark.png" /><img src="assets/figures/puzzle_solve_rates_by_rating.png" alt="Puzzle solve rate across layers, separately for puzzle rating bands; harder puzzles gain most in the final layers." loading="lazy" width="2400" height="1042" /></picture></div>
-          <span class="figure__hint">Swipe the figure sideways to see all of it.</span>
+          <div><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/figures/puzzle_solve_rates_by_rating_phone_dark.png" width="1164" height="1762" /><source media="(max-width: 640px)" srcset="assets/figures/puzzle_solve_rates_by_rating_phone.png" width="1164" height="1762" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/puzzle_solve_rates_by_rating_dark.png" /><img src="assets/figures/puzzle_solve_rates_by_rating.png" alt="Puzzle solve rate across layers, separately for puzzle rating bands; harder puzzles gain most in the final layers." loading="lazy" width="2400" height="1042" /></picture></div>
           <figcaption>Solve rate at each layer, with puzzles grouped by Lichess rating (<i>n</i> per group). <b class="cw-red">Red numbers</b>
             compare how fast the solve rate rises in each phase, relative to the middle layers (1×). The harder the puzzles, the more of their
             solve rate comes in the last layers: up to 24.8 times the middle-layer rate for puzzles rated 2200–3000.</figcaption>
@@ -513,18 +511,18 @@
   </footer>
 
 
-  <script src="data/pieces.js?v=20261116-01"></script>
-  <script src="data/index.js?v=20261116-01"></script>
-  <script src="data/steering_aggregates.js?v=20261116-01"></script>
-  <script src="data/figure2.js?v=20261116-01"></script>
-  <script src="assets/js/board.js?v=20261116-01"></script>
-  <script src="assets/js/steer-data.js?v=20261116-01"></script>
-  <script src="assets/js/lens-figure.js?v=20261116-01"></script>
-  <script src="assets/js/network-figure.js?v=20261116-01"></script>
-  <script src="assets/js/steer.js?v=20261116-01"></script>
-  <script src="assets/js/site.js?v=20261116-01"></script>
-  <script src="data/lc0-moves.js?v=20261116-01"></script>
-  <script src="assets/js/lc0-input.js?v=20261116-01"></script>
-  <script src="assets/js/play.js?v=20261116-01"></script>
+  <script src="data/pieces.js?v=20261116-02"></script>
+  <script src="data/index.js?v=20261116-02"></script>
+  <script src="data/steering_aggregates.js?v=20261116-02"></script>
+  <script src="data/figure2.js?v=20261116-02"></script>
+  <script src="assets/js/board.js?v=20261116-02"></script>
+  <script src="assets/js/steer-data.js?v=20261116-02"></script>
+  <script src="assets/js/lens-figure.js?v=20261116-02"></script>
+  <script src="assets/js/network-figure.js?v=20261116-02"></script>
+  <script src="assets/js/steer.js?v=20261116-02"></script>
+  <script src="assets/js/site.js?v=20261116-02"></script>
+  <script src="data/lc0-moves.js?v=20261116-02"></script>
+  <script src="assets/js/lc0-input.js?v=20261116-02"></script>
+  <script src="assets/js/play.js?v=20261116-02"></script>
 </body>
 </html>

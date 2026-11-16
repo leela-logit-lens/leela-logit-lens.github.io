@@ -709,6 +709,12 @@ details.qa p { font-size: .96em; }
 
 /* ============================================================ phones */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* The page never pans sideways on a phone: iOS lets the whole page slide if anything pokes out, even for a moment.
+   Wide parts (puzzle chips, the nav row, BibTeX, formulas) scroll inside themselves, and a swipe that reaches their
+   end does not carry over to the page. Double-tap zoom is off; pinch zoom stays. */
+html, body { overflow-x: hidden; overflow-x: clip; }
+html { touch-action: manipulation; }
+.chips, .steer__chiprow, .topbar__nav, .bib pre, .math { overscroll-behavior-x: contain; }
 button, a, input, select, summary { touch-action: manipulation; } /* no double-tap zoom on repeated taps */
 .lf-hit { touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; } /* a sideways slide reads the chart, a vertical one scrolls */
 
@@ -730,7 +736,6 @@ button, a, input, select, summary { touch-action: manipulation; } /* no double-t
   .bot__tv { right: 0; bottom: 0; padding: 10px 8px 7px 14px; }
 }
 
-.figure__hint { display: none; font-family: var(--font-ui); font-size: .78rem; color: var(--muted); margin: 6px 0 0; }
 
 @media (max-width: 640px) {
   /* puzzle pickers: one swipeable row per group instead of a screenful of chips */
@@ -742,10 +747,6 @@ button, a, input, select, summary { touch-action: manipulation; } /* no double-t
   .chip-pair { flex: none; scroll-snap-align: start; }
   .steer__chiprow { display: flex; }
   .steer__chipgroup { flex: none; align-self: center; scroll-snap-align: start; }
-  /* wide paper figures keep a readable size and pan sideways */
-  .figure__pan { overflow-x: auto; border-radius: 8px; }
-  .figure__pan img { width: 680px; max-width: none; }
-  .figure__hint { display: block; }
 }
 @media (max-width: 340px) { .sbar { grid-template-columns: 62px minmax(30px, 1fr) 108px; gap: 6px; } .sbar__move small { display: none; } } /* the bar colours still mark solution and played move */
 @media (max-width: 560px) {
@@ -760,3 +761,30 @@ button, a, input, select, summary { touch-action: manipulation; } /* no double-t
   .buttons { gap: 6px; margin-bottom: 24px; }
   .btn { padding: 8px 11px; font-size: .84rem; gap: 6px; }
 }
+
+/* ============================================================ phones: figures edge to edge, fewer boxes in boxes */
+@media (max-width: 560px) {
+  /* the interactive figures (hero, Figure 2, the steering explorer) span the screen: no side borders or rounded
+     card, so their content gets the full width minus one gutter */
+  .figure--hero, .steer { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; border-left: 0; border-right: 0; border-radius: 0; box-shadow: none; }
+  .hero-picker, .steer { --bleed: 16px; }
+  /* play, replay and the layer name in one row, the slider below them */
+  .lens-fig__controls { gap: 10px; }
+  .lens-fig__scrub { order: 3; flex: 1 0 100%; }
+  .lens-fig__layer { margin-left: auto; min-width: 0; text-align: right; }
+  /* board coordinates would be 3-4 px small in the two animated figures */
+  .lens-fig .lll-coord, .net-fig .lll-coord { display: none; }
+  /* Finding 1: the four stat tiles as a list, number on the left */
+  .facts.facts--grid { gap: 0; }
+  .facts.facts--grid li, .facts.facts--grid li:last-child { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .facts.facts--grid li:last-child { border-bottom: 0; }
+  .facts--grid .facts__v { font-size: 1.3rem; margin: 0; }
+  /* explorer: one stat per row, so a value like "12.1% → 51.7%" stays on one line */
+  .steer__stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .stat { padding: 10px 12px; }
+  /* explorer bars: the SOLUTION / PLAYED tag under its move instead of next to it, clear of the bar */
+  .sbar__move small { display: block; margin: 1px 0 0; line-height: 1.2; }
+  /* Figure 2: the network's layer labels a little larger */
+  .net-fig.is-compact .nf-lenslabel { font-size: 21px; }
+}
+@media (max-width: 340px) { .sbar__move small { display: none; } } /* (again, after the phone block above) */
