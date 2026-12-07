@@ -81,7 +81,11 @@
       draw(g) {
         const x = steerX(14), y0 = steerY(88.56), y1 = steerY(92.425), r = 17;
         text(g, 1150, 792, "88.6%", 0, { anchor: "middle" });
-        arrow(g, `M${x},${y0 - 6} V${y1 + r + 6}`, [x, y1 + r + 6], [0, -1], 0.25, { dur: 1.1 });
+        // the arrow rises from a short bar on the unsteered model's line (a ⊥, as on the poster)
+        const bar = `M${x - 24},${y0} H${x + 24}`;
+        delay(el("path", { d: bar, class: "fn-halo fn-fade" }, g), 0.15);
+        delay(el("path", { d: bar, class: "fn-line fn-fade" }, g), 0.15);
+        arrow(g, `M${x},${y0} V${y1 + r + 6}`, [x, y1 + r + 6], [0, -1], 0.25, { dur: 1.1 });
         delay(el("circle", { cx: x, cy: y1, r, class: "fn-halo fn-pop" }, g), 1.3);
         delay(el("circle", { cx: x, cy: y1, r, class: "fn-line fn-pop" }, g), 1.3);
         text(g, 1150, y1 - 34, "92.4%", 1.4, { anchor: "middle" });
