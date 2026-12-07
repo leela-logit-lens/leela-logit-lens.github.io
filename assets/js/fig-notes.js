@@ -64,18 +64,19 @@
     // Finding 3, left: late layers give up aggression (opponent king vulnerability, own threats) for safety (fewer threats
     // from the opponent), as on slide 14
     preferences: {
-      w: 1300, h: 1076,
+      w: 1300, h: 1076, dur: 1.75, // until its last arrowhead is drawn
       draw(g) {
         text(g, 1104, 146, "Less aggression", 0, { anchor: "end", size: 62 });
-        draw(g, curve([1116, 132], [1196, 268], -0.3), 0.2);
+        draw(g, curve([1116, 132], [1196, 268], 0.3), 0.2);
         text(g, 1046, 540, "More safety", 0.8, { anchor: "end", size: 62 });
-        draw(g, curve([1066, 532], [1158, 412], 0.12), 1.0);
+        draw(g, curve([1066, 532], [1158, 412], -0.18), 1.0);
       },
     },
     // Finding 3, right: the best single setting (threats (opp.) after layer 13, held out) against the unsteered model,
     // as on slide 15: 88.6% -> 92.4%, +3.8 points (the difference of the two values shown; unrounded 3.865)
     steering: {
       w: 1245, h: 1076, phone: { x: -55, w: 1300 },
+      after: "preferences", // side by side on wide screens: the left plot's notes first, then these
       draw(g) {
         const x = steerX(14), y0 = steerY(88.56), y1 = steerY(92.425), r = 17;
         text(g, 1150, 792, "88.6%", 0, { anchor: "middle" });
@@ -88,6 +89,8 @@
     },
   };
 
+  const started = {}; // when each figure's notes began to draw (ms), for figures whose notes wait for another's
+  const shows = {};
   document.querySelectorAll("img[data-notes]").forEach((img) => {
     const spec = FIGS[img.dataset.notes];
     const host = img.closest(".figure");
@@ -107,7 +110,19 @@
     host.querySelectorAll("img").forEach((i) => i.addEventListener("load", place));
     if ("ResizeObserver" in window) { const ro = new ResizeObserver(place); ro.observe(img); ro.observe(host); }
     addEventListener("resize", place);
-    const show = () => svg.classList.add("is-on");
+    const key = img.dataset.notes;
+    const show = () => {
+      if (started[key]) return;
+      const prev = spec.after && FIGS[spec.after];
+      if (prev && shows[spec.after]) {
+        shows[spec.after](); // the one before (in view at the same time on wide screens) starts first
+        const wait = started[spec.after] + prev.dur * 1000 - performance.now();
+        if (wait > 0) { started[key] = -1; return setTimeout(() => { started[key] = performance.now(); svg.classList.add("is-on"); }, wait); }
+      }
+      started[key] = performance.now();
+      svg.classList.add("is-on");
+    };
+    shows[key] = show;
     if (reduceMotion || !("IntersectionObserver" in window)) {
       svg.classList.add("is-instant");
       show();
