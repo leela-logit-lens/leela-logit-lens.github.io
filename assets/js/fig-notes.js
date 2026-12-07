@@ -66,10 +66,11 @@
     preferences: {
       w: 1300, h: 1076, dur: 1.75, // until its last arrowhead is drawn
       draw(g) {
-        text(g, 1104, 146, "Less aggression", 0, { anchor: "end", size: 62 });
-        draw(g, curve([1116, 132], [1196, 268], 0.3), 0.2);
+        // each arrow runs along its lines, a little off them, as on the poster
+        text(g, 1150, 140, "Less aggression", 0, { anchor: "end", size: 62 });
+        draw(g, curve([1062, 196], [1194, 266], 0.1), 0.2);
         text(g, 1046, 540, "More safety", 0.8, { anchor: "end", size: 62 });
-        draw(g, curve([1066, 532], [1158, 412], -0.18), 1.0);
+        draw(g, curve([1058, 510], [1148, 392], -0.04), 1.0);
       },
     },
     // Finding 3, right: the best single setting (threats (opp.) after layer 13, held out) against the unsteered model,
