@@ -15,8 +15,8 @@
   <meta property="og:image:alt" content="Leela's policy read out after every layer for a chess puzzle: the winning queen sacrifice reaches 88% just before the end, then the output plays a quiet move." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261116-02" />
-  <link rel="stylesheet" href="assets/css/site.css?v=20261116-02" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261207-01" />
+  <link rel="stylesheet" href="assets/css/site.css?v=20261207-01" />
 </head>
 <body>
   <a class="sr-only sr-only--focusable" href="#tldr">Skip to summary</a>
@@ -97,6 +97,7 @@
     <section class="wrap prose" id="tldr">
       <div class="tldr">
         <h2 class="tldr__k">In short</h2>
+        <p class="tldr__claim">A model can internally compute the correct answer and still output the wrong one.</p>
         <p>
           Mechanistic interpretability has uncovered learned algorithms inside neural networks, from modular arithmetic to
           search and planning. One example is <a href="https://leela-interp.github.io/">look-ahead</a> in
@@ -110,11 +111,21 @@
           priors for safe play: the last layers shift toward quiet moves and override the solution that look-ahead computed.
           When we steer the network against these priors, it solves most of the forgotten puzzles again.
         </p>
-        <p class="tldr__punch">A model can internally solve a problem and still output the wrong answer.</p>
       </div>
+      <nav class="roadmap" aria-labelledby="roadmap-k">
+        <h2 class="tldr__k" id="roadmap-k">How we show it</h2>
+        <ol>
+          <li><a href="#setup"><span class="roadmap__n">Method</span><span>Every layer plays recognizable chess, each stronger than the last<span class="roadmap__s">From about <b>350 Elo</b> at the input embedding to <b>2,268</b> for the full network</span></span></a></li>
+          <li><a href="#forgotten"><span class="roadmap__n">Finding 1</span><span>Correct puzzle solutions are found, then forgotten<span class="roadmap__s"><b>4.5%</b> of all puzzles are forgotten: solved by an intermediate layer, lost at the output</span></span></a></li>
+          <li><a href="#lookahead"><span class="roadmap__n">Finding 2</span><span>The look-ahead algorithm found by Jenner et al. is still present<span class="roadmap__s">A probe reads out the solution's third move with up to <b>79%</b> accuracy (solved: 90%)</span></span></a></li>
+          <li><a href="#priors"><span class="roadmap__n">Finding 3</span><span>Late layers prefer safe play; steering against this prior recovers solutions<span class="roadmap__s">Steering raises the solve rate from <b>88.6%</b> to <b>92.4%</b></span></span></a></li>
+          <li><a href="#search"><span class="roadmap__n">Finding 4</span><span>The training objective would have asked for the puzzle solution<span class="roadmap__s">On forgotten puzzles, Leela's training target puts <b>93%</b> on the solution</span></span></a></li>
+        </ol>
+      </nav>
     </section>
 
     <section class="wrap prose" id="setup">
+      <p class="finding__n">Method</p>
       <h2>Reading every layer of Leela</h2>
       <p>
         Leela's policy network is a transformer that treats each of the 64 squares as a token and picks a move in a single
@@ -144,7 +155,7 @@
           <p>
             We read out every layer on 10,000 Lichess puzzles. The full network solves 88.6% of them correctly. Among the rest are 449 puzzles (4.5%) that some
             intermediate layer solves completely and the final output does not. We call them
-            <b class="cw-red">forgotten puzzles</b>.
+            <b class="cw-red">forgotten puzzles</b>. They make up about 40% of the network's errors.
           </p>
           <p>
             To test whether look-ahead is still present in these puzzles, we build a larger set of forgotten puzzles, selected with
@@ -153,8 +164,8 @@
           </p>
         </div>
         <figure class="figure figure--paper figure--narrow">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/puzzle_solve_rates_dark.png" /><img src="assets/figures/puzzle_solve_rates.png" alt="Puzzle solve rate by layer: solved at layer L, solved by any layer up to L, and first solved at layer L. The hatched gap between the first two curves marks solutions found and later lost." loading="lazy" width="1437" height="1087" /></picture>
-          <figcaption>Solve rate <b class="cw-blue">at each layer</b> vs <b class="cw-green">by any layer up to it</b>, and the share solved <b class="cw-orange">for the first time</b>. The <b class="cw-red">hatched region</b> holds solutions that were found and then lost.</figcaption>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/puzzle_solve_rates_dark.png" /><img data-notes="forgotten" src="assets/figures/puzzle_solve_rates.png" alt="Puzzle solve rate by layer: solved at layer L, solved by any layer up to L, and first solved at layer L. The hatched gap between the first two curves marks solutions found and later lost." loading="lazy" width="1437" height="1087" /></picture>
+          <figcaption>Share of puzzles solved <b class="cw-green">by any layer up to it</b> and <b class="cw-blue">at each layer</b>. The <b class="cw-red">hatched gap</b> between them holds puzzles that an earlier layer solved but this one does not. At the final layer, these are the <b class="cw-red">forgotten puzzles</b>: 4.5% of all puzzles. <b class="cw-orange">Orange</b>: solved for the first time at that layer.</figcaption>
         </figure>
       </div>
       <ul class="facts facts--grid">
@@ -184,7 +195,7 @@
         feed-forward layer.
       </p>
       <figure class="figure figure--paper figure--wide">
-        <div><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_phone_dark.png" width="1472" height="640" /><source media="(max-width: 640px)" srcset="assets/figures/forgotten_act_patching_phone.png" width="1472" height="640" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_dark.png" /><img src="assets/figures/forgotten_act_patching.png" alt="Activation patching on forgotten puzzles: the effect of patching the third-move target square stands out in the middle layers compared with other squares." loading="lazy" width="2400" height="640" /></picture></div>
+        <div><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_phone_dark.png" width="1472" height="1030" /><source media="(max-width: 640px)" srcset="assets/figures/forgotten_act_patching_phone.png" width="1472" height="1032" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_act_patching_dark.png" /><img src="assets/figures/forgotten_act_patching.png" alt="Activation patching on forgotten puzzles: the effect of patching the third-move target square stands out in the middle layers compared with other squares." loading="lazy" width="2400" height="640" /></picture></div>
         <div class="figure__row">
           <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_head_ablation_dark.png" /><img src="assets/figures/forgotten_head_ablation.png" alt="Ablating the single attention entry of head L12H12 that carries information from the third-move target to the first-move target reduces the solution's log-odds far more than any other entry." loading="lazy" width="2070" height="1082" style="--ar: 2070 / 1082" /></picture>
           <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/forgotten_probing_dark.png" /><img src="assets/figures/forgotten_probing.png" alt="A bilinear probe predicts the third move of the solution from intermediate activations with high accuracy in the middle layers, far above a randomly initialized model." loading="lazy" width="1438" height="1087" style="--ar: 1438 / 1087" /></picture>
@@ -229,9 +240,9 @@
       </p>
       <figure class="figure figure--paper figure--wide">
         <div class="figure__row figure__row--fig6">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/concept_preferences_panel_dark.png" /><img src="assets/figures/concept_preferences_panel.png" alt="Concept preference by layer for four safety concepts: own king safety and opponent threats shift in the safe direction in the last layers." loading="lazy" width="1300" height="1076" style="--ar: 1300 / 1076" /></picture>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/concept_legend_dark.png" /><img class="figure__legend" src="assets/figures/concept_legend.png" alt="Legend: king safety (opponent), threats (mine), king safety (mine), threats (opponent)." loading="lazy" width="648" height="474" /></picture>
-          <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figures/steering_effects_panel_dark.png" /><img src="assets/figures/steering_effects_panel.png" alt="Held-out solve rate after steering at each layer for the four safety concepts, compared with the unsteered model and random directions; the largest gain is late in the network." loading="lazy" width="1245" height="1076" style="--ar: 1245 / 1076" /></picture>
+          <picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="assets/figures/concept_preferences_panel_phone_dark.png" width="1300" height="1076" /><source media="(max-width: 620px)" srcset="assets/figures/concept_preferences_panel_phone.png" width="1300" height="1076" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/concept_preferences_panel_dark.png" /><img data-notes="preferences" src="assets/figures/concept_preferences_panel.png" alt="Concept preference by layer for four safety concepts: own king safety and opponent threats shift in the safe direction in the last layers." loading="lazy" width="1300" height="1076" style="--ar: 1300 / 1076" /></picture>
+          <picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="assets/figures/concept_legend_phone_dark.png" width="1300" height="474" /><source media="(max-width: 620px)" srcset="assets/figures/concept_legend_phone.png" width="1300" height="474" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/concept_legend_dark.png" /><img class="figure__legend" src="assets/figures/concept_legend.png" alt="Legend: king safety (opponent), threats (mine), king safety (mine), threats (opponent)." loading="lazy" width="648" height="474" /></picture>
+          <picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="assets/figures/steering_effects_panel_phone_dark.png" width="1300" height="1076" /><source media="(max-width: 620px)" srcset="assets/figures/steering_effects_panel_phone.png" width="1300" height="1076" /><source media="(prefers-color-scheme: dark)" srcset="assets/figures/steering_effects_panel_dark.png" /><img data-notes="steering" src="assets/figures/steering_effects_panel.png" alt="Held-out solve rate after steering at each layer for the four safety concepts, compared with the unsteered model and random directions; the largest gain is late in the network." loading="lazy" width="1245" height="1076" style="--ar: 1245 / 1076" /></picture>
         </div>
         <figcaption><b>Left:</b> concept preference of each layer's policy: the change in each concept, averaged over the layer's move
           probabilities, in centipawns and from the view of the side to move (positive is good for it). <b>Right:</b> solve rate when
@@ -325,19 +336,29 @@
         itself is a sensible generalization, since risky moves usually do not pay off. It fails in the rare positions that call for a
         sacrifice.
       </p>
-      <p>
-        <b>Interpretability.</b> These findings show that an identified algorithm may not determine the output, and that a wrong output
-        does not mean the capability is missing. Predictions of behavior from circuit analysis alone can therefore be incomplete.
-        Mechanistic analysis can expose such cases and test what causes them.
-      </p>
+      <ul class="cards3">
+        <li>
+          <p class="cards3__k">Training</p>
+          <h3>A correct objective is not enough</h3>
+          <p>Even with the right objective and the right computation, the output can be wrong.</p>
+        </li>
+        <li>
+          <p class="cards3__k">Interpretability</p>
+          <h3>An identified algorithm may not determine the output</h3>
+          <p>Predictions of behavior from circuit analysis alone can be incomplete.</p>
+        </li>
+        <li>
+          <p class="cards3__k">Safety</p>
+          <h3>A wrong output does not mean a missing capability</h3>
+          <p>Hidden capabilities may surface under distribution shift or adversarial inputs.</p>
+        </li>
+      </ul>
       <p>
         <b>Language models.</b> The ingredients of the override do not require chess or search. Essentially every model trained today
         minimizes an expected loss and so learns priors that are right on average. Indeed, related overrides have been observed in
         language models: correct answers decodable at intermediate layers are overridden in late layers by false demonstrations
         (<a href="https://openreview.net/forum?id=Tigr1kMDZy">Halawi et al., 2024</a>) or by sycophancy
-        (<a href="https://doi.org/10.1609/aaai.v40i39.40645">Wang et al., 2026</a>). They connect to concerns about hidden capabilities:
-        computations present inside a model but not in its behavior (<a href="https://openreview.net/forum?id=f7GG1MbsSM">Gekhman et al., 2025</a>),
-        which may surface under distribution shift or adversarial inputs (<a href="https://openreview.net/forum?id=jA235JGM09">Wei et al., 2023</a>).
+        (<a href="https://doi.org/10.1609/aaai.v40i39.40645">Wang et al., 2026</a>).
       </p>
       <p>
         <b>Reasoning models.</b> Their training resembles Leela's. The language model is the prior that guides a search over chains of
@@ -511,18 +532,19 @@
   </footer>
 
 
-  <script src="data/pieces.js?v=20261116-02"></script>
-  <script src="data/index.js?v=20261116-02"></script>
-  <script src="data/steering_aggregates.js?v=20261116-02"></script>
-  <script src="data/figure2.js?v=20261116-02"></script>
-  <script src="assets/js/board.js?v=20261116-02"></script>
-  <script src="assets/js/steer-data.js?v=20261116-02"></script>
-  <script src="assets/js/lens-figure.js?v=20261116-02"></script>
-  <script src="assets/js/network-figure.js?v=20261116-02"></script>
-  <script src="assets/js/steer.js?v=20261116-02"></script>
-  <script src="assets/js/site.js?v=20261116-02"></script>
-  <script src="data/lc0-moves.js?v=20261116-02"></script>
-  <script src="assets/js/lc0-input.js?v=20261116-02"></script>
-  <script src="assets/js/play.js?v=20261116-02"></script>
+  <script src="data/pieces.js?v=20261207-01"></script>
+  <script src="data/index.js?v=20261207-01"></script>
+  <script src="data/steering_aggregates.js?v=20261207-01"></script>
+  <script src="data/figure2.js?v=20261207-01"></script>
+  <script src="assets/js/board.js?v=20261207-01"></script>
+  <script src="assets/js/steer-data.js?v=20261207-01"></script>
+  <script src="assets/js/lens-figure.js?v=20261207-01"></script>
+  <script src="assets/js/network-figure.js?v=20261207-01"></script>
+  <script src="assets/js/steer.js?v=20261207-01"></script>
+  <script src="assets/js/fig-notes.js?v=20261207-01"></script>
+  <script src="assets/js/site.js?v=20261207-01"></script>
+  <script src="data/lc0-moves.js?v=20261207-01"></script>
+  <script src="assets/js/lc0-input.js?v=20261207-01"></script>
+  <script src="assets/js/play.js?v=20261207-01"></script>
 </body>
 </html>

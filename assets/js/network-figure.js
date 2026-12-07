@@ -59,27 +59,32 @@
       });
       return L;
     }
-    // Phones: input and output boards side by side, legend and output bars below them,
-    // the network, then the four read-outs stacked (marked in the lens colour instead of arrows).
+    // Phones: input and output boards side by side, legend and output bars below them, the network, then the four
+    // read-outs stacked (marked in the lens colour instead of arrows), each with an arrow down from the one before:
+    // they follow each other through the network. The network gets a ninth column, "Output", for the model output
+    // above it (on wide screens the output board sits right of the network, so the order shows without it).
     const L = { W: 640, H: 0, S: 1.4, compact };
     L.input = { x: 20, y: 52, size: 290 };
     L.output = { x: 330, y: 52, size: 290 };
-    L.outBars = { labelX: 440, axisX: 452, rows: [384, 428, 472], dotsY: 518, barMax: 92 };
-    L.outNote = { x: 452, y: 556, anchor: "start" };
-    L.legend = { x: 20, y: 370, w: 290, rowH: 38 };
-    L.cols = Array.from({ length: N_COLS }, (_, i) => 52 + i * 76.5);
+    // the note on the output in two lines right under its board, above the bars (beside them it ran off the right edge)
+    L.outNote = { x: 336, y: 386, anchor: "start" };
+    L.outBars = { labelX: 440, axisX: 452, rows: [470, 514, 558], dotsY: 604, barMax: 92 };
+    L.legend = { x: 20, y: 384, w: 290, rowH: 38 };
+    L.cols = Array.from({ length: N_COLS + 1 }, (_, i) => 52 + i * 67);
+    L.outCol = N_COLS;
     L.box = 30;
-    L.boxY = [652, 700, 748, 796, 844];
-    L.colTop = 632; L.colBot = 864;
-    L.netTitleY = 612;
+    L.boxY = [732, 780, 828, 876, 924];
+    L.colTop = 712; L.colBot = 944;
+    L.netTitleY = 692;
+    const pitch = 320, size = 250; // 70 between boards, for the arrow
     L.panels = PANELS.map((p, i) => {
-      const x = 24, y = 950 + i * 300, size = 250;
-      return { ...p, x, y, size, side: true,
+      const x = 24, y = 1030 + i * pitch;
+      return { ...p, x, y, size, side: true, flowFrom: i ? y - pitch + size : null,
         bars: { labelX: x + size + 132, axisX: x + size + 144, rows: [y + 118, y + 162, y + 206], dotsY: y + 248, barMax: 92 },
         title: { x: x + size + 26, y: y + 26, anchor: "start" },
         noteAt: { x: x + size + 26, y: y + 64, anchor: "start" } };
     });
-    L.H = 950 + 4 * 300 - 10;
+    L.H = L.panels[L.panels.length - 1].y + size + 40;
     return L;
   }
 
@@ -236,9 +241,11 @@
           el("rect", { x: cx - B / 2, y: y - B / 2, width: B, height: B, rx: 4, class: token === null ? "nf-box nf-box--dark" : "nf-box" }, g);
           if (token) el("use", { href: `#lll-piece-${token}`, transform: `translate(${cx - B / 2 + 1},${y - B / 2 + 1}) scale(${(B - 2) / 45})` }, g);
         });
-        if (lensCol.has(i)) {
+        // read-out columns framed in the lens colour; on phones also the output column, and each with its label below
+        const label = lensCol.has(i) ? lensCol.get(i).name.replace("Input encoding", "Input") : i === L.outCol ? "Output" : null;
+        if (label) {
           el("rect", { x: cx - B / 2 - 7, y: L.colTop, width: B + 14, height: L.colBot - L.colTop, rx: 6, class: "nf-lensbox" }, g);
-          if (L.compact) el("text", { x: cx, y: L.colBot + 30, class: "nf-lenslabel", "text-anchor": "middle" }, g).textContent = lensCol.get(i).name.replace("Input encoding", "Input");
+          if (L.compact) el("text", { x: cx, y: L.colBot + 30, class: "nf-lenslabel", "text-anchor": "middle" }, g).textContent = label;
         }
         return g;
       });
@@ -275,9 +282,16 @@
           arrow = el("path", { d: `M${x0},${y0} C${x0},${y0 + 44} ${x1},${y1 - 50} ${x1},${y1 - 6}`, class: "nf-lens-arrow" }, g);
           el("path", { d: `M${x1 - 6.5},${y1 - 9} L${x1},${y1 + 2} L${x1 + 6.5},${y1 - 9} z`, class: "nf-lens-head" }, g);
         }
-        // the board fades in as the lens arrow arrives, then its brace is drawn top to bottom, then the moves
+        // phones: an arrow down from the previous read-out's board (on through the network), drawn as this one turns on
+        let flow = null;
+        if (p.flowFrom != null) {
+          const x = p.x + p.size / 2, y0 = p.flowFrom + 8, y1 = p.y - 6;
+          flow = this.anim(el("path", { d: `M${x},${y0} V${y1 - 10}`, class: "nf-flow" }, g), "draw", 0);
+          this.anim(el("path", { d: `M${x - 8},${y1 - 13} L${x},${y1} L${x + 8},${y1 - 13} z`, class: "nf-flow-head" }, g), "fade", 0.3);
+        }
+        // the board fades in as the lens (or flow) arrow arrives, then its brace is drawn top to bottom, then the moves
         const body = el("g", { class: "nf-panel__body" }, g);
-        let t = arrow ? T.board : 0.05;
+        let t = arrow || flow ? T.board : 0.05;
         const bg = this.anim(el("g", {}, body), "fade", t);
         if (p.side) el("rect", { x: p.x - 16, y: p.y, width: 6, height: p.size, rx: 3, class: "nf-lens-fill" }, bg);
         drawBoard(bg, { fen: d.fen, size: p.size, x: p.x, y: p.y, arrows: this.arrows(top) });
@@ -362,13 +376,13 @@
     // front: continuous position of the sweep in column units, from -1 (nothing) through i (column i
     // fully shown) to N_COLS (model output shown).
     setFront(front, instant) {
-      const L = this.L, B = L.box;
+      const L = this.L, B = L.box, nc = L.cols.length; // phones: the output column is the ninth, shown at N_COLS
       this.front = Math.max(-1, Math.min(N_COLS, front));
       const f = this.front;
       this.root.classList.toggle("is-instant", !!instant);
       // soft edge of the sweep, a little ahead of the column the front has reached
-      const edge = (i) => (i < 0 ? L.cols[0] - B / 2 - 16 : L.cols[Math.min(i, N_COLS - 1)] + B / 2 + 16);
-      const i0 = Math.floor(f), xf = f >= N_COLS - 1 ? edge(N_COLS - 1) + 60 : edge(i0) + (edge(i0 + 1) - edge(i0)) * (f - i0);
+      const edge = (i) => (i < 0 ? L.cols[0] - B / 2 - 16 : L.cols[Math.min(i, nc - 1)] + B / 2 + 16);
+      const i0 = Math.floor(f), xf = f >= nc - 1 ? edge(nc - 1) + 60 : edge(i0) + (edge(i0 + 1) - edge(i0)) * (f - i0);
       this.sweepGrad.setAttribute("x1", xf - 50);
       this.sweepGrad.setAttribute("x2", xf);
       this.colEls.forEach((g, i) => g.classList.toggle("is-on", i <= f + 0.001));

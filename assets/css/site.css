@@ -164,7 +164,7 @@ main > section.prose { padding: 40px 16px; }
 @media (max-width: 620px) {
   .figure__row { flex-direction: column; align-items: stretch; }
   .figure__row img, .figure__row .figure__legend { flex: none; }
-  .figure__row .figure__legend { width: 100%; max-width: 260px; align-self: flex-start; }
+  .figure__row .figure__legend { width: 100%; } /* its phone version is as wide as the plots, the legend centred on their boxes */
 }
 
 .split { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start; }
@@ -223,6 +223,10 @@ main > section.prose { padding: 40px 16px; }
 .lf-dot--star { fill: var(--star); }
 .lf-dot--hat { fill: var(--hat); }
 .lf-dot-label { fill: var(--ink); font-size: 14px; font-weight: 600; font-family: var(--font-mono); paint-order: stroke; stroke: var(--plot-bg); stroke-width: 4px; stroke-linejoin: round; }
+/* in the line's colour, as on the poster; on white a little deeper, so the green stays readable */
+.lf-dot-label--star { fill: color-mix(in srgb, var(--star) 82%, #000); } .lf-dot-label--hat { fill: var(--hat); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lf-dot-label--star { fill: var(--star); } :root:not([data-theme="light"]) .lf-dot-label--hat { fill: color-mix(in srgb, var(--hat) 82%, #fff); } }
+:root[data-theme="dark"] .lf-dot-label--star { fill: var(--star); } :root[data-theme="dark"] .lf-dot-label--hat { fill: color-mix(in srgb, var(--hat) 82%, #fff); }
 .lf-ann { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .lf-ann.is-visible { opacity: 1; }
 .lf-ann-text { fill: var(--ink-2); font-size: 14px; font-family: var(--font-ui); paint-order: stroke; stroke: var(--plot-bg); stroke-width: 5px; stroke-linejoin: round; }
@@ -354,7 +358,29 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .tldr { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0 10px; }
 .tldr__k { font-family: var(--font-ui); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 .tldr p { font-size: 1.1em; }
-.tldr__punch { font-family: var(--font-head); font-size: 1.32em !important; font-weight: 600; line-height: 1.35; color: var(--ink); }
+/* the main claim, first thing under the hero (the talk's wording): what was computed in the solution's green, what came out in red */
+.tldr .tldr__claim { font-family: var(--font-head); font-size: 2.05rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); margin: 0 0 .7em; text-wrap: balance; }
+@media (max-width: 560px) { .tldr .tldr__claim { font-size: 1.62rem; } }
+/* "How we show it": method and the four findings at a glance, each a link to its section */
+.roadmap { margin: 26px 0 0; }
+.roadmap ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.roadmap a { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 11px 16px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; font-family: var(--font-ui); font-size: .95rem; line-height: 1.45; transition: border-color .15s, background-color .15s; }
+.roadmap a::after { content: "↓"; color: var(--muted); }
+.roadmap a:hover { border-color: var(--accent); background: var(--tint); }
+.roadmap__n { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.roadmap__s { display: block; margin-top: 3px; font-size: .84rem; color: var(--muted); }
+.roadmap__s b { color: var(--accent); font-weight: 700; }
+@media (max-width: 560px) {
+  .roadmap a { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; }
+  .roadmap a::after { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+/* "Why this matters beyond chess": the talk's three implications as cards (one column on phones) */
+.cards3 { list-style: none; padding: 0; margin: 1.2em 0 1.5em; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cards3 li { border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 17px 17px; background: var(--surface); }
+.cards3 .cards3__k { font-family: var(--font-ui); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+.cards3 h3 { font-size: 1.08rem; line-height: 1.28; margin: 0 0 10px; }
+.cards3 li > p:last-child { font-family: var(--font-ui); font-size: .86rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
+@media (max-width: 720px) { .cards3 { grid-template-columns: minmax(0, 1fr); } }
 
 .finding__n { font-family: var(--font-ui); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
 .facts { list-style: none; padding: 0; margin: 0 0 1em; font-size: .96em; }
@@ -464,6 +490,16 @@ details.qa p { font-size: .96em; }
 .steer__viz { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; gap: 26px; align-items: start; }
 @media (max-width: 1100px) { .steer__viz { grid-template-columns: 220px minmax(0, 1fr); } .steer__traj { grid-column: 1 / -1; max-width: 460px; } }
 @media (max-width: 620px) { .steer__viz { grid-template-columns: minmax(0, 1fr); } .steer__board { max-width: 300px; } }
+/* Phones: everything in one column, with the strength slider moved under the board, between the board and the output it
+   changes, so that board, slider and output policy fit on one screen while dragging. Then the last layers, then the stats. */
+@media (max-width: 620px) {
+  .steer { display: flex; flex-direction: column; gap: 14px; }
+  .steer__controls, .steer__viz { display: contents; }
+  .steer__group--strength { order: 1; margin-top: 4px; }
+  .steer__dist, .steer__traj, .steer__stats { order: 2; }
+  .steer__dist, .steer__traj { margin-top: 12px; }
+  .steer__stats { margin-top: 6px; }
+}
 .steer__board .lll-board-svg { width: 100%; height: auto; display: block; }
 .steer__board-cap { font-size: .74rem; color: var(--muted); margin-top: 6px; }
 .steer__dist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
@@ -656,6 +692,8 @@ details.qa p { font-size: .96em; }
 .nf-lensbox { fill: none; stroke: var(--lens); stroke-width: 2.4; }
 .nf-lenslabel { fill: var(--lens); font-family: var(--font-mono); font-size: 17px; }
 .nf-lens-fill { fill: var(--lens); }
+.nf-flow { fill: none; stroke: var(--ink-2); stroke-width: 2.6; stroke-linecap: round; } /* phones: read-out to read-out */
+.nf-flow-head { fill: var(--ink-2); }
 .nf-lens-arrow { fill: none; stroke: var(--lens); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset .45s ease-in; }
 .nf-panel.is-on .nf-lens-arrow { stroke-dashoffset: 0; }
 .nf-lens-head { fill: var(--lens); opacity: 0; transition: opacity .15s ease; }
@@ -690,6 +728,24 @@ details.qa p { font-size: .96em; }
 .nf-legend__text { fill: var(--ink); font-family: var(--font-mono); font-size: 16px; }
 .net-fig.is-compact .nf-legend__text { font-size: 20px; }
 .net-fig.is-instant * { transition: none !important; }
+/* notes over paper figures (fig-notes.js), red and italic as on the poster; drawn in when the figure comes into view.
+   Sizes are in the figure's own pixels. */
+.has-notes { position: relative; }
+.fn { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; --fn: #d63031; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fn { --fn: #ff7675; } }
+:root[data-theme="dark"] .fn { --fn: #ff7675; }
+.fn-text { fill: var(--fn); font-family: var(--font-body); font-style: italic; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 12px; stroke-linejoin: round; }
+.fn-line { fill: none; stroke: var(--fn); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.fn-thin { stroke-width: 6; }
+.fn-halo { fill: none; stroke: var(--bg); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85; }
+.fn-fade { opacity: 0; transition: opacity .45s ease var(--t, 0s); }
+.fn-quick { transition-duration: .15s; }
+.fn-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--d, .45s) ease-in-out var(--t, 0s); }
+.fn-pop { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1) var(--t, 0s); }
+.fn.is-on .fn-fade { opacity: 1; }
+.fn.is-on .fn-draw { stroke-dashoffset: 0; }
+.fn.is-on .fn-pop { transform: scale(1); }
+.fn.is-instant * { transition: none !important; }
 .net-fig.is-playing .net-fig__play .i-play, .net-fig:not(.is-playing) .net-fig__play .i-pause { display: none; }
 .net-fig__play svg { fill: currentColor; }
 

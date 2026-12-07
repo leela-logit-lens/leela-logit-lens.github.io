@@ -11,13 +11,13 @@
     COMPACT = compact;
     if (compact) {
       W = 600; H = 712; S = 1.45;
-      CH = { x0: 64, x1: 572, yTop: 330, yBot: 614 };
+      CH = { x0: 64, x1: 534, yTop: 330, yBot: 614 }; // right of x1: room for the end labels
       BOARD = { size: 172, y: 36 };
       BOARD_CX = [96, 300, 504];
       LEGEND = { x: 14, y: 240, row: true }; // clear of the buttons below it
     } else {
       W = 960; H = 610; S = 1;
-      CH = { x0: 74, x1: 930, yTop: 318, yBot: 548 };
+      CH = { x0: 74, x1: 912, yTop: 318, yBot: 548 };
       BOARD = { size: 186, y: 34 };
       BOARD_CX = [118, 368, 618];
       LEGEND = { x: 618 + 93 + 34, y: 58, row: false };
@@ -552,7 +552,7 @@
       this.dotLabels = {};
       [d.m_hat, d.m_star].forEach((u) => {
         this.dots[u] = el("circle", { r: 5.5 * S, class: u === d.m_star ? "lf-dot lf-dot--star" : "lf-dot lf-dot--hat" }, this.frontG);
-        this.dotLabels[u] = el("text", { class: "lf-dot-label", "dominant-baseline": "central" }, this.frontG);
+        this.dotLabels[u] = el("text", { class: `lf-dot-label lf-dot-label--${u === d.m_star ? "star" : "hat"}`, "dominant-baseline": "central" }, this.frontG);
       });
       this.ghostDots = el("g", { class: "lf-ghost-dots" }, this.frontG);
 
@@ -1138,7 +1138,7 @@
         const width = (t, text) => (t.getComputedTextLength() || text.length * 0.57 * f) + 2 * f;
         w = width(this.pillText, label);
         // the steering pill may run into the free margin right of the chart
-        x = Math.min(xOf(14) + w / 2 - 18 * S, Math.min(CH.x1 + 27 * S, W - 3) - w / 2);
+        x = Math.min(xOf(14) + w / 2 - 18 * S, (W - 3) - w / 2);
         lw = width(this.laPillText, lt);
         right = Math.min(xOf(11) + 18 * S, x - w / 2 - gap);
         if (!laShown || right - lw >= minLeft || f < 10) break;
@@ -1355,33 +1355,45 @@
       }
     }
 
-    // Dot labels to the right of the dots (left near the end), nudged apart if they collide.
+    // Dot labels to the right of the dots, in the line's colour, nudged apart if they collide. While the arrows to the
+    // value cards are drawn, they start at the dots and each label sits beside its arrow (labelSide: -1 above, +1 below).
     placeLabels(fx, ys) {
-      const d = this.data, gap = 18 * S;
-      let yS = Math.min(ys[d.m_star], CH.yBot - gap * 0.6), yH = Math.min(ys[d.m_hat], CH.yBot - gap * 0.6);
+      const d = this.data, gap = 18 * S, side = this.labelSide, off = 11 * S;
+      if (!d || !(d.m_star in ys) || !(d.m_hat in ys)) return; // positions from another puzzle
+      this.labelAt = [fx, ys];
+      const yMax = side ? CH.yBot + 3 * S : CH.yBot - gap * 0.6; // right of the chart a label may reach the axis
+      let yS = Math.min(ys[d.m_star] + (side ? side[d.m_star] * off : 0), yMax);
+      let yH = Math.min(ys[d.m_hat] + (side ? side[d.m_hat] * off : 0), yMax);
       if (Math.abs(yS - yH) < gap) {
         const mid = (yS + yH) / 2;
         if (yS <= yH) { yS = mid - gap / 2; yH = mid + gap / 2; } else { yS = mid + gap / 2; yH = mid - gap / 2; }
       }
-      // labels sit right of the dot (left of it only at the very end), so they never run into the
-      // "very confident" note, which is left of the peak
-      const right = fx > CH.x1 - 50 * S;
+      // right of the dot also at the end (the chart leaves room for them there), so they never run into the
+      // "very confident" note, which is left of the peak; a long label ("<0.1%") is kept inside the drawing
       [[d.m_star, yS], [d.m_hat, yH]].forEach(([u, y]) => {
         const t = this.dotLabels[u];
-        t.setAttribute("x", right ? fx - 11 * S : fx + 11 * S);
-        t.setAttribute("text-anchor", right ? "end" : "start");
+        let w = 0;
+        try { w = t.getComputedTextLength(); } catch (e) { /* not rendered yet */ }
+        t.setAttribute("x", Math.min(fx + 11 * S, W - 2 - w));
+        t.setAttribute("text-anchor", "start");
         t.setAttribute("y", y);
       });
+    }
+
+    setLabelSide(side) {
+      if (JSON.stringify(side) === JSON.stringify(this.labelSide || null)) return;
+      this.labelSide = side;
+      if (this.labelAt) this.placeLabels(...this.labelAt);
     }
 
     drawConnectors() {
       const ov = this.overlay;
       ov.innerHTML = "";
       const g = this.connGrow || 0;
-      if (!this.data || !(this.valueStage >= 1) || g <= 0) return;
+      if (!this.data || !(this.valueStage >= 1) || g <= 0) return this.setLabelSide(null);
       const stage = this.root.querySelector(".lens-fig__stage");
       const sr = stage.getBoundingClientRect(), ctm = this.svg.getScreenCTM();
-      if (!ctm) return;
+      if (!ctm) return this.setLabelSide(null);
       ov.setAttribute("viewBox", `0 0 ${sr.width} ${sr.height}`);
       const d = this.data;
       // where each line ends, in stage coordinates
@@ -1397,10 +1409,16 @@
         const b = e.getBoundingClientRect();
         return { left: b.left - m.m41 - sr.left, right: b.right - m.m41 - sr.left, top: b.top - m.m42 - sr.top, bottom: b.bottom - m.m42 - sr.top, height: b.height };
       };
-      if (getComputedStyle(stage).getPropertyValue("--side-by-side").trim() !== "1") return this.drawConnectorsBelow(end, rect, sr, g);
-      // panel beside the chart: one curve from each line end to the left side of its board
+      // right edge of an end label (they sit beside the arrows' first stretch)
+      const after = (u) => this.dotLabels[u].getBoundingClientRect().right - sr.left;
+      if (getComputedStyle(stage).getPropertyValue("--side-by-side").trim() !== "1") return this.drawConnectorsBelow(end, rect, sr, g, after);
+      // panel beside the chart: one curve from each line end to the left side of its board; its label goes on the
+      // side the curve turns away from
+      const cards = {};
+      [d.m_star, d.m_hat].forEach((u) => (cards[u] = rect(this.cardEls[u].querySelector(".lll-board-svg"))));
+      this.setLabelSide(Object.fromEntries([d.m_star, d.m_hat].map((u) => [u, cards[u].top + cards[u].height / 2 < end(u)[1] - 4 ? 1 : -1])));
       [[d.m_star, COL.star], [d.m_hat, COL.hat]].forEach(([u, c]) => {
-        const [xe, y0] = end(u), card = rect(this.cardEls[u].querySelector(".lll-board-svg"));
+        const [xe, y0] = end(u), card = cards[u];
         const x0 = xe + 4, x1 = card.left - 6, y1 = card.top + card.height / 2;
         const dx = Math.max(30, (x1 - x0) * 0.5);
         el("path", { d: cubicPath([[x0, y0], [x0 + dx, y0], [x1 - dx, y1], [x1, y1]], g), stroke: c, class: "lf-vconn" }, ov);
@@ -1412,14 +1430,17 @@
     // down the right edge, left above the cards (below their heading) and down onto the card's tag. The arrow to
     // the right-hand card keeps to the outside (outer lane, lower run), so the two never cross above the cards.
     // Cards stacked (phones): no arrows.
-    drawConnectorsBelow(end, rect, sr, g) {
+    drawConnectorsBelow(end, rect, sr, g, after) {
       const d = this.data, ov = this.overlay;
       const rows = [d.m_hat, d.m_star].map((u) => ({ u, color: u === d.m_star ? COL.star : COL.hat, card: rect(this.cardEls[u]), tag: rect(this.cardTags[u]) }));
-      if (Math.abs(rows[0].card.top - rows[1].card.top) > 2) return;
+      if (Math.abs(rows[0].card.top - rows[1].card.top) > 2) return this.setLabelSide(null);
+      // labels above their arrows; if the two line ends are close, the lower one's label goes below its arrow
+      const yA = yOf(this.endValue(d.m_star)), yB = yOf(this.endValue(d.m_hat)), close = Math.abs(yA - yB) < 40 * S;
+      this.setLabelSide({ [d.m_star]: close && yA > yB ? 1 : -1, [d.m_hat]: close && yB >= yA ? 1 : -1 });
       rows.sort((a, b) => a.card.left - b.card.left);
       const lbl = this.finalTick && this.finalTick.getBoundingClientRect();
       const [xe] = end(rows[0].u);
-      const lane = (lbl ? lbl.right - sr.left : xe + 16) + 7;
+      const lane = Math.max(lbl ? lbl.right - sr.left : xe + 16, after(d.m_star), after(d.m_hat)) + 7;
       const top = Math.min(rows[0].card.top, rows[1].card.top), tip = top - 3, r = 8;
       const head = this.valueBox.querySelector(".lens-fig__value-head");
       const run = Math.min(head ? rect(head).bottom + 8 : top - 28, tip - r - 4 - 8);
