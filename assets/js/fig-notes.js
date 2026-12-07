@@ -51,12 +51,14 @@
     forgotten: {
       w: 1437, h: 1087,
       draw(g) {
-        text(g, 298, 532, "Forgotten puzzles", 0, { size: 64 });
-        draw(g, curve([798, 512], [902, 566], 0.3), 0.2);
+        // large (the figure is shown small), so in two lines in the free space under the legend
+        text(g, 288, 542, "Forgotten", 0, { size: 92 });
+        text(g, 288, 624, "puzzles", 0, { size: 92 });
+        draw(g, curve([696, 522], [852, 586], 0.3), 0.2, { head: 34 });
         const x = 1368, y0 = solveY(93.05), y1 = solveY(88.56);
-        delay(el("path", { d: `M${x - 14},${y0} H${x} V${y1} H${x - 14}`, class: "fn-halo fn-draw", pathLength: 1 }, g), 0.75);
-        delay(el("path", { d: `M${x - 14},${y0} H${x} V${y1} H${x - 14}`, class: "fn-line fn-draw fn-thin", pathLength: 1 }, g), 0.75);
-        text(g, 1434, y0 - 18, "4.5%", 1.05, { anchor: "end", size: 62 });
+        delay(el("path", { d: `M${x - 16},${y0} H${x} V${y1} H${x - 16}`, class: "fn-halo fn-draw", pathLength: 1 }, g), 0.75);
+        delay(el("path", { d: `M${x - 16},${y0} H${x} V${y1} H${x - 16}`, class: "fn-line fn-draw fn-thin", pathLength: 1 }, g), 0.75);
+        text(g, 1440, y0 - 20, "4.5%", 1.05, { anchor: "end", size: 96 });
       },
     },
     // Finding 3, left: late layers give up aggression (opponent king vulnerability, own threats) for safety (fewer threats
@@ -71,7 +73,7 @@
       },
     },
     // Finding 3, right: the best single setting (threats (opp.) after layer 13, held out) against the unsteered model,
-    // as on slide 15: 88.56% -> 92.43%, +3.9 points (unrounded 3.865)
+    // as on slide 15: 88.6% -> 92.4%, +3.8 points (the difference of the two values shown; unrounded 3.865)
     steering: {
       w: 1245, h: 1076, phone: { x: -55, w: 1300 },
       draw(g) {
@@ -81,7 +83,7 @@
         delay(el("circle", { cx: x, cy: y1, r, class: "fn-halo fn-pop" }, g), 1.3);
         delay(el("circle", { cx: x, cy: y1, r, class: "fn-line fn-pop" }, g), 1.3);
         text(g, 1150, y1 - 34, "92.4%", 1.4, { anchor: "middle" });
-        text(g, 1040, 648, "+3.9 points", 1.6, { anchor: "end" });
+        text(g, 1040, 648, "+3.8 points", 1.6, { anchor: "end" });
       },
     },
   };
@@ -100,10 +102,11 @@
       const a = img.getBoundingClientRect(), b = host.getBoundingClientRect();
       Object.assign(svg.style, { left: `${a.left - b.left}px`, top: `${a.top - b.top}px`, width: `${a.width}px`, height: `${a.height}px` });
     };
+    // the figure's other images (a legend, the plot beside it) can move this one when they load or the layout changes
     place();
-    img.addEventListener("load", place);
-    if ("ResizeObserver" in window) new ResizeObserver(place).observe(img);
-    else addEventListener("resize", place);
+    host.querySelectorAll("img").forEach((i) => i.addEventListener("load", place));
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(place); ro.observe(img); ro.observe(host); }
+    addEventListener("resize", place);
     const show = () => svg.classList.add("is-on");
     if (reduceMotion || !("IntersectionObserver" in window)) {
       svg.classList.add("is-instant");
