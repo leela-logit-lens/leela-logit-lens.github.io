@@ -615,9 +615,9 @@
         oyP = (COMPACT ? [0.9, 0.75, 0.6, 0.3] : [0.43, 0.62, 0.8, 0.25, 0.12]).reduce((best, c) => (clear(c) > clear(best) + 0.02 ? c : best));
       }
       const ox = xOf(COMPACT ? 9.4 : 11.2), oy = yOf(oyP);
-      const arrowD = COMPACT
-        ? `M${ox + 8},${oy - 4} Q${xOf(14.6)},${oy - 10} ${cxp + 2},${cyp - 12}`
-        : `M${ox + 8},${oy + 2} Q${xOf(13.6)},${oy + 4} ${cxp - 6},${cyp - 8}`;
+      // as on the poster: the arrow leaves the note heading down, then bends to come in from the left
+      const [sx, sy, ex, ey] = COMPACT ? [ox + 8, oy - 4, cxp + 2, cyp - 12] : [ox + 8, oy + 2, cxp - 6, cyp - 8];
+      const arrowD = `M${sx},${sy} Q${sx + 0.2 * (ex - sx)},${sy + 0.75 * (ey - sy)} ${ex},${ey}`;
       el("path", { d: arrowD, class: "lf-ann-arrow", "marker-end": "url(#lf-arrowhead)" }, this.annOverride);
       const ot = el("text", { x: ox, y: oy - 8, class: "lf-ann-text lf-ann-text--strong", "text-anchor": "end" }, this.annOverride);
       const [w1, w2] = !this.solved ? ["overridden in", "the final layers"]

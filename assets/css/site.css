@@ -179,6 +179,8 @@ main > section.prose { padding: 40px 16px; }
 
 .split { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start; }
 .figure--narrow figcaption { font-size: .8rem; }
+/* Finding 1's notes put the gap's size beside the plot, past the image's right edge: room for it where the figure spans the column */
+@media (max-width: 900px) { .figure--narrow img[data-notes="forgotten"] { max-width: 90%; } }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
 /* a paper figure that the text flows around (Finding 4: right, then left), stacked on phones */
 .figure--float { width: 50%; margin-top: 6px; margin-bottom: 14px; }

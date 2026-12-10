@@ -51,14 +51,15 @@
     forgotten: {
       w: 1437, h: 1087,
       draw(g) {
-        // large (the figure is shown small), so in two lines in the free space under the legend
-        text(g, 288, 542, "Forgotten", 0, { size: 92 });
-        text(g, 288, 624, "puzzles", 0, { size: 92 });
-        draw(g, curve([696, 522], [852, 586], 0.3), 0.2, { head: 34 });
-        const x = 1368, y0 = solveY(93.05), y1 = solveY(88.56);
-        delay(el("path", { d: `M${x - 16},${y0} H${x} V${y1} H${x - 16}`, class: "fn-halo fn-draw", pathLength: 1 }, g), 0.75);
-        delay(el("path", { d: `M${x - 16},${y0} H${x} V${y1} H${x - 16}`, class: "fn-line fn-draw fn-thin", pathLength: 1 }, g), 0.75);
-        text(g, 1440, y0 - 20, "4.5%", 1.05, { anchor: "end", size: 96 });
+        // large (the figure is shown small): one line in the free corner under the curves, running over the plot's right
+        // edge, with an arrow up into the hatching where it is widest
+        text(g, 1460, 702, "Forgotten puzzles", 0, { anchor: "end", size: 80 });
+        draw(g, curve([1000, 634], [1050, 520], 0.22), 0.2, { head: 30 });
+        // the gap at the output, and its size beside the plot (the CSS leaves room for it on narrow screens)
+        const x = 1368, y0 = solveY(93.05), y1 = solveY(88.56), b = `M${x - 18},${y0} H${x} V${y1} H${x - 18}`;
+        delay(el("path", { d: b, class: "fn-halo fn-draw", pathLength: 1 }, g), 0.75);
+        delay(el("path", { d: b, class: "fn-line fn-draw fn-thin", pathLength: 1 }, g), 0.75);
+        text(g, x + 20, (y0 + y1) / 2 + 33, "4.5%", 1.05, { size: 96 });
       },
     },
     // Finding 3, left: late layers give up aggression (opponent king vulnerability, own threats) for safety (fewer threats
