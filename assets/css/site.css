@@ -132,9 +132,6 @@ main > section.prose { padding: 40px 16px; }
 .btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .btn--solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn--solid:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
-.btn--accent { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); } /* Code: the paper sends readers here for it */
-.btn--accent svg { color: var(--accent); }
-.btn--accent:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); }
 .btn--small { font-size: .78rem; padding: 4px 10px; }
 .btn--icon { padding: 8px; }
 .btn.is-todo { opacity: .55; cursor: default; }
